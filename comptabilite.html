@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1923">
+<title>TechDépenses — Portail Comptabilité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import{getDatabase,ref,onValue,update}from"https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+const FC={apiKey:"AIzaSyDw1SfpVg6jO5AaAsHrplZvItTlLrkxayc",authDomain:"ecl-depenses.firebaseapp.com",databaseURL:"https://ecl-depenses-default-rtdb.firebaseio.com",projectId:"ecl-depenses",storageBucket:"ecl-depenses.firebasestorage.app",messagingSenderId:"1005265621827",appId:"1:1005265621827:web:4e171e04cfdf11ea4a15f6"};
+try{
+const app=initializeApp(FC);const db=getDatabase(app);
+window.FBDB=db;window.FB_REF=ref;window.FB_UPDATE=update;window.FB_OK=true;
+onValue(ref(db,"expenses"),snap=>{
+if(snap.exists()){DB.expenses=Object.entries(snap.val()).map(([k,v])=>({...v,fbKey:k}));DB.expenses.sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));}else{DB.expenses=[];}
+if(typeof refresh==="function")refresh();
+const dot=document.getElementById("live-dot");if(dot){dot.style.background="#00dfa0";dot.parentNode.querySelector("#live-txt").textContent="En direct ✓";}
+    // Sync technicians to Firebase
+    setTimeout(()=>{if(window.FB_SYNC_TECHS)window.FB_SYNC_TECHS();},2000);
+});
+onValue(ref(db,"config/technicians"),snap=>{if(snap.exists()){DB.technicians=snap.val();if(typeof renderTechList==="function")renderTechList();}});
+onValue(ref(db,"config/emails"),snap=>{if(snap.exists()&&typeof renderEmailList==="function"){DB.emails=snap.val();renderEmailList();}});
+}catch(e){console.error("Firebase:",e);window.FB_OK=false;}
+window.FB_APPROVE=async(fbKey,data)=>{if(window.FB_OK&&fbKey)await window.FB_UPDATE(window.FB_REF(window.FBDB,"expenses/"+fbKey),data);};
+</script>
+<style>
+  :root {
+    --bg: #070d1a;
+    --surface: #0e1824;
+    --surface2: #162030;
+    --surface3: #1c2a3e;
+    --border: #1a3356;
+    --accent: #00c8f0;
+    --accent2: #ff6b35;
+    --green: #00dfa0;
+    --text: #ddeeff;
+    --muted: #4a6a8a;
+    --danger: #ff4455;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; font-size:14px; }
+
+  /* LAYOUT */
+  .layout { display:flex; height:100vh; overflow:hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px; background: var(--surface); border-right: 1px solid var(--border);
+    display:flex; flex-direction:column; flex-shrink:0;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo h1 {
+    font-size:17px; font-weight:800;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:2px;
+  }
+  .sidebar-logo p { font-size:10px; color:var(--muted); font-family:'DM Mono',monospace; letter-spacing:1px; }
+
+  .nav { padding: 16px 12px; flex:1; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    border-radius:8px; cursor:pointer; color:var(--muted);
+    font-size:13px; font-weight:600; transition:all 0.15s;
+    margin-bottom:2px; border:none; background:none; width:100%;
+    text-align:left;
+  }
+  .nav-item:hover { background:var(--surface2); color:var(--text); }
+  .nav-item.active { background:rgba(0,200,240,0.1); color:var(--accent); }
+  .nav-item .icon { width:18px; text-align:center; font-size:15px; }
+  .nav-item .badge {
+    margin-left:auto; background:var(--accent2); color:#fff;
+    border-radius:10px; font-size:10px; padding:1px 7px;
+    font-family:'DM Mono',monospace;
+  }
+
+  .sidebar-footer {
+    padding:16px 20px; border-top:1px solid var(--border);
+    font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; line-height:1.8;
+  }
+
+  /* MAIN */
+  .main { flex:1; overflow:auto; display:flex; flex-direction:column; }
+
+  /* TOPBAR */
+  .topbar {
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:16px 28px; display:flex; align-items:center; justify-content:space-between;
+    flex-shrink:0; position:sticky; top:0; z-index:10;
+  }
+  .topbar h2 { font-size:18px; font-weight:800; }
+  .topbar-actions { display:flex; gap:10px; align-items:center; }
+
+  /* CONTENT */
+  .content { padding:28px; flex:1; }
+  .view { display:none; }
+  .view.active { display:block; }
+
+  /* STATS ROW */
+  .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; position:relative; overflow:hidden;
+  }
+  .stat-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--green));
+  }
+  .stat-card.orange::before { background:linear-gradient(90deg,var(--accent2),#ffaa55); }
+  .stat-card.green::before { background:linear-gradient(90deg,var(--green),#55ffcc); }
+  .stat-card.red::before { background:linear-gradient(90deg,var(--danger),#ff8888); }
+  .stat-value { font-family:'DM Mono',monospace; font-size:26px; font-weight:500; margin-bottom:4px; }
+  .stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+  /* TABLE */
+  .table-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .table-header {
+    padding:16px 20px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .table-title { font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--accent); flex:1; }
+  table { width:100%; border-collapse:collapse; }
+  th {
+    text-align:left; padding:11px 16px; font-size:10px; font-weight:700;
+    letter-spacing:1.5px; text-transform:uppercase; color:var(--muted);
+    border-bottom:1px solid var(--border); white-space:nowrap;
+    background:var(--surface2);
+  }
+  td { padding:12px 16px; font-size:13px; border-bottom:1px solid rgba(26,51,86,0.5); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(0,200,240,0.03); }
+  .mono { font-family:'DM Mono',monospace; font-size:12px; }
+  .money { font-family:'DM Mono',monospace; color:var(--accent); font-size:14px; }
+
+  /* STATUS BADGE */
+  .status-pill {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600;
+    font-family:'DM Mono',monospace; white-space:nowrap;
+  }
+  .status-pending { background:rgba(255,107,53,0.12); color:var(--accent2); }
+  .status-approved { background:rgba(0,223,160,0.12); color:var(--green); }
+
+  /* BUTTONS */
+  .btn {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:9px 16px; border-radius:8px; font-family:'Syne',sans-serif;
+    font-size:13px; font-weight:700; border:none; cursor:pointer;
+    transition:all 0.15s; text-decoration:none; white-space:nowrap;
+  }
+  .btn-primary { background:var(--accent); color:#07101a; }
+  .btn-green { background:var(--green); color:#07101a; }
+  .btn-secondary { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
+  .btn-danger { background:rgba(255,68,85,0.12); color:var(--danger); border:1px solid rgba(255,68,85,0.2); }
+  .btn-sm { padding:6px 12px; font-size:12px; }
+  .btn:hover { filter:brightness(1.1); }
+  .btn:active { transform:scale(0.98); }
+
+  /* FILTERS */
+  .filter-chips { display:flex; gap:6px; }
+  .chip {
+    padding:5px 14px; border-radius:20px; font-size:11px; font-weight:600;
+    border:1px solid var(--border); background:transparent; color:var(--muted);
+    cursor:pointer; font-family:'Syne',sans-serif; letter-spacing:0.5px; transition:all 0.15s;
+  }
+  .chip.active { background:var(--accent); color:#07101a; border-color:var(--accent); }
+
+  /* SEARCH */
+  .search-input {
+    background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    padding:8px 14px 8px 36px; color:var(--text); font-family:'Syne',sans-serif;
+    font-size:13px; outline:none; width:220px; transition:border-color 0.2s;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a6a8a' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:12px center;
+  }
+  .search-input:focus { border-color:var(--accent); }
+
+  /* MODAL */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75);
+    z-index:200; align-items:center; justify-content:center; backdrop-filter:blur(4px);
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:28px; width:580px; max-height:85vh; overflow-y:auto;
+    box-shadow:0 20px 60px rgba(0,0,0,0.6);
+  }
+  .modal-title { font-size:20px; font-weight:800; margin-bottom:20px; }
+  .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .detail-item { background:var(--bg); border-radius:8px; padding:12px 14px; }
+  .detail-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+  .detail-value { font-size:14px; font-weight:600; }
+  .detail-value.big { font-family:'DM Mono',monospace; font-size:20px; color:var(--accent); }
+  .detail-reason { background:var(--bg); border-radius:8px; padding:14px; margin-bottom:16px; font-size:13px; line-height:1.6; color:var(--text); }
+  .modal-actions { display:flex; gap:10px; flex-wrap:wrap; }
+
+  /* WEEKLY REPORT */
+  .week-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .report-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .report-card-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .report-card-header h3 { font-size:13px; font-weight:700; }
+  .report-body { padding:4px 0; }
+  .report-row { display:flex; justify-content:space-between; padding:10px 18px; border-bottom:1px solid rgba(26,51,86,0.4); font-size:13px; }
+  .report-row:last-child { border-bottom:none; }
+  .report-total { padding:12px 18px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-weight:700; }
+
+  /* CONFIG */
+  .config-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .config-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+  .config-title { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:16px; }
+  .config-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(26,51,86,0.5); }
+  .config-row:last-child { border-bottom:none; }
+  .input-row { display:flex; gap:8px; margin-top:12px; }
+  .input-row input {
+    flex:1; background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    padding:9px 12px; color:var(--text); font-family:'Syne',sans-serif; font-size:13px; outline:none;
+  }
+  .input-row input:focus { border-color:var(--accent); }
+  .tag-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tag {
+    background:var(--surface2); border:1px solid var(--border); border-radius:20px;
+    padding:4px 10px; font-size:11px; font-family:'DM Mono',monospace;
+    display:flex; align-items:center; gap:6px;
+  }
+  .tag button { background:none; border:none; color:var(--danger); cursor:pointer; font-size:13px; }
+
+  /* EMPTY */
+  .empty { text-align:center; padding:60px 20px; color:var(--muted); }
+  .empty .icon { font-size:48px; margin-bottom:12px; }
+
+  /* PDF PREVIEW */
+  .pdf-thumb { width:80px; height:80px; border-radius:8px; border:1px solid var(--border); object-fit:cover; }
+  .thumbs-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:12px 18px; font-size:13px; z-index:999;
+    opacity:0; transform:translateY(20px); transition:all 0.25s;
+    display:flex; align-items:center; gap:8px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.ok { border-color:var(--green); }
+  .toast.err { border-color:var(--danger); }
+
+  /* WEEK PICKER */
+  .week-controls { display:flex; align-items:center; gap:12px; }
+  .week-controls input[type=week] {
+    background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    padding:7px 12px; color:var(--text); font-family:'Syne',sans-serif; font-size:13px; outline:none;
+  }
+
+  @media (max-width: 1100px) {
+    .stats-row { grid-template-columns:1fr 1fr; }
+    .week-grid, .config-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1>⚡ TechDépenses</h1>
+      <p>Portail comptabilité</p>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="showView('tableau')">
+        <span class="icon">📊</span> Tableau de bord
+      </button>
+      <button class="nav-item" onclick="showView('factures')">
+        <span class="icon">🧾</span> Toutes les factures
+        <span class="badge" id="pending-badge">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('rapport')">
+        <span class="icon">📅</span> Rapport hebdo
+      </button>
+      <button class="nav-item" onclick="showView('config')">
+        <span class="icon">⚙️</span> Configuration
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      Données locales<br>
+      <span id="last-update">—</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <h2 id="topbar-title">Tableau de bord</h2>
+      <div class="topbar-actions">
+        <button class="btn btn-green" onclick="exportExcel()">📥 Exporter Excel</button>
+        <button class="btn btn-secondary" onclick="notifMailto()">📧 Tester notification</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ TABLEAU DE BORD ══ -->
+      <div class="view active" id="view-tableau">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value" id="s-total">0,00$</div>
+            <div class="stat-label">Total soumis</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-value" id="s-pending-amt">0,00$</div>
+            <div class="stat-label">En attente remb.</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-value" id="s-approved-amt">0,00$</div>
+            <div class="stat-label">Approuvé (remboursé)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="s-count">0</div>
+            <div class="stat-label">Factures totales</div>
+          </div>
+        </div>
+
+        <!-- Recent pending -->
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">⏳ Dépenses en attente d'approbation</div>
+            <button class="btn btn-secondary btn-sm" onclick="showView('factures')">Voir toutes</button>
+          </div>
+          <div id="dashboard-table"></div>
+        </div>
+      </div>
+
+      <!-- ══ FACTURES ══ -->
+      <div class="view" id="view-factures">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">🧾 Factures</div>
+            <input type="text" class="search-input" id="search-input" placeholder="Rechercher…" oninput="renderTable()">
+            <div class="filter-chips">
+              <button class="chip active" onclick="setFilter('all',this)">Toutes</button>
+              <button class="chip" onclick="setFilter('pending',this)">En attente</button>
+              <button class="chip" onclick="setFilter('approved',this)">Approuvées</button>
+            </div>
+          </div>
+          <div id="main-table"></div>
+        </div>
+      </div>
+
+      <!-- ══ RAPPORT ══ -->
+      <div class="view" id="view-rapport">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+          <div class="week-controls">
+            <label style="font-size:12px;color:var(--muted)">Semaine :</label>
+            <input type="week" id="week-picker" onchange="renderReport()">
+          </div>
+          <button class="btn btn-green" onclick="exportExcel()">📥 Exporter Excel</button>
+        </div>
+        <div id="report-content"></div>
+      </div>
+
+      <!-- ══ CONFIG ══ -->
+      <div class="view" id="view-config">
+        <div class="config-grid">
+          <div class="config-card">
+            <div class="config-title">👥 Techniciens</div>
+            <div id="tech-list"></div>
+            <div class="input-row">
+              <input type="text" id="new-tech" placeholder="Prénom Nom">
+              <button class="btn btn-primary btn-sm" onclick="addTech()">+ Ajouter</button>
+            </div>
+          </div>
+          <div class="config-card">
+            <div class="config-title">📧 Courriels de notification</div>
+            <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">
+              Ces adresses recevront une notification à chaque nouvelle soumission de facture.
+            </p>
+            <div class="tag-list" id="emails-list"></div>
+            <div class="input-row">
+              <input type="email" id="new-email" placeholder="courriel@exemple.com">
+              <button class="btn btn-primary btn-sm" onclick="addEmail()">+ Ajouter</button>
+            </div>
+          </div>
+          <div class="config-card">
+            <div class="config-title">🗑️ Données</div>
+            <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:16px">
+              Toutes les données sont sauvegardées localement dans ce navigateur.
+              Pour partager les données entre appareils, utilisez la fonction Export Excel régulièrement.
+            </p>
+            <button class="btn btn-danger" style="width:100%" onclick="clearAll()">Effacer toutes les données</button>
+          </div>
+          <div class="config-card">
+            <div class="config-title">ℹ️ À propos</div>
+            <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);line-height:2">
+              <div>Version 1.0</div>
+              <div>Portail Comptabilité</div>
+              <div style="margin-top:12px;padding:10px;background:var(--bg);border-radius:8px;font-size:10px;line-height:1.8">
+                💡 Partagez <strong style="color:var(--text)">technicien.html</strong> à vos techniciens.<br>
+                Utilisez <strong style="color:var(--text)">comptabilite.html</strong> sur votre poste.<br>
+                Les deux fichiers partagent les mêmes données sur un même appareil.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- MODAL DÉTAIL -->
+<div class="modal-overlay" id="modal" onclick="maybeCloseModal(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon"></span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+// ═══════════════════════
+// DATA
+// ═══════════════════════
+let DB = { expenses:[], technicians:['Alexandre Paquin','Annie Bouchard','Antoine Perron','Bruno Delorme','Cédric Séguin','Eric St-Germain','Felix Laramée','Francis Delcourt','Frédéric Brault','James Deschenes','Jasmin Boudreault','Jonathan Paquin','Julien Lortie','Keven Poulin','Keven Tremblay','Luc Larouche','Martin Houle','Mathieu Larivière','Mathis Croze','Michel Dumas','Mickaël Raymond','Olivier Landry','René Paré','Baptiste Paré','Simon-Olivier Caron','Thomas Simard'], emails:[], nextId:1 };
+function save() { try { localStorage.setItem('techdepenses',JSON.stringify(DB)); } catch(e){} }
+function load() { try { const d=localStorage.getItem('techdepenses'); if(d) DB=JSON.parse(d); } catch(e){} }
+
+let currentFilter = 'all';
+
+document.addEventListener('DOMContentLoaded', () => {
+  load();
+  setCurrentWeek();
+  refresh();
+});
+
+function refresh() {
+  updateStats();
+  renderDashboard();
+  renderTable();
+  renderReport();
+  renderTechList();
+  renderEmailList();
+  updatePendingBadge();
+  document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fr-CA');
+}
+
+// ═══════════════════════
+// NAVIGATION
+// ═══════════════════════
+const titles = { tableau:'Tableau de bord', factures:'Gestion des factures', rapport:'Rapport hebdomadaire', config:'Configuration' };
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[id];
+  if(id==='rapport') renderReport();
+  if(id==='factures') renderTable();
+}
+
+// ═══════════════════════
+// STATS
+// ═══════════════════════
+function updateStats() {
+  const all = DB.expenses;
+  const total = all.reduce((s,e)=>s+e.amount,0);
+  const pendingAmt = all.filter(e=>e.status==='pending').reduce((s,e)=>s+e.amount,0);
+  const approvedAmt = all.filter(e=>e.status==='approved').reduce((s,e)=>s+e.amount,0);
+  document.getElementById('s-total').textContent = fmt(total);
+  document.getElementById('s-pending-amt').textContent = fmt(pendingAmt);
+  document.getElementById('s-approved-amt').textContent = fmt(approvedAmt);
+  document.getElementById('s-count').textContent = all.length;
+}
+
+function updatePendingBadge() {
+  const n = DB.expenses.filter(e=>e.status==='pending').length;
+  const b = document.getElementById('pending-badge');
+  b.textContent = n; b.style.display = n>0?'inline':'none';
+}
+
+// ═══════════════════════
+// DASHBOARD TABLE
+// ═══════════════════════
+function renderDashboard() {
+  const pending = DB.expenses.filter(e=>e.status==='pending').slice(0,10);
+  const c = document.getElementById('dashboard-table');
+  if(pending.length===0) { c.innerHTML='<div class="empty"><div class="icon">🎉</div><p>Aucune dépense en attente — tout est à jour!</p></div>'; return; }
+  c.innerHTML = `<table><thead><tr>
+    <th>Technicien</th><th>Commerçant</th><th># Facture</th><th>Date</th><th>Montant</th><th>Actions</th>
+  </tr></thead><tbody>${pending.map(e=>`
+    <tr>
+      <td>${e.tech}</td>
+      <td>${e.merchant}</td>
+      <td class="mono">${e.invoice}</td>
+      <td class="mono">${fmtDate(e.date)}</td>
+      <td class="money">${fmt(e.amount)}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-green btn-sm" onclick="approve(${e.id})">✅ Approuver</button>
+          <button class="btn btn-secondary btn-sm" onclick="openDetail(${e.id})">Voir</button>
+        </div>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ═══════════════════════
+// MAIN TABLE
+// ═══════════════════════
+function setFilter(f, el) {
+  currentFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderTable();
+}
+
+function renderTable() {
+  const q = (document.getElementById('search-input')?.value||'').toLowerCase();
+  let expenses = DB.expenses;
+  if(currentFilter==='pending') expenses=expenses.filter(e=>e.status==='pending');
+  if(currentFilter==='approved') expenses=expenses.filter(e=>e.status==='approved');
+  if(q) expenses=expenses.filter(e=>[e.tech,e.merchant,e.invoice,e.reason].join(' ').toLowerCase().includes(q));
+
+  const c = document.getElementById('main-table');
+  if(expenses.length===0){c.innerHTML='<div class="empty"><div class="icon">🗂️</div><p>Aucune facture trouvée.</p></div>';return;}
+  c.innerHTML=`<table><thead><tr>
+    <th>Statut</th><th>Technicien</th><th>Commerçant</th><th># Facture</th><th>Date</th><th>Montant</th><th>Pages</th><th>Actions</th>
+  </tr></thead><tbody>${expenses.map(e=>`
+    <tr>
+      <td><span class="status-pill ${e.status==='approved'?'status-approved':'status-pending'}">${e.status==='approved'?'✅ Approuvée':'⏳ En attente'}</span></td>
+      <td>${e.tech}</td>
+      <td><strong>${e.merchant}</strong></td>
+      <td class="mono">${e.invoice}</td>
+      <td class="mono">${fmtDate(e.date)}</td>
+      <td class="money">${fmt(e.amount)}</td>
+      <td class="mono" style="text-align:center">${e.pages}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-secondary btn-sm" onclick="openDetail(${e.id})">Détails</button>
+          ${e.status==='pending'
+            ?`<button class="btn btn-green btn-sm" onclick="approve(${e.id})">✅</button>`
+            :`<button class="btn btn-secondary btn-sm" onclick="unapprove(${e.id})" title="Annuler">↩️</button>`}
+        </div>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ═══════════════════════
+// DETAIL MODAL
+// ═══════════════════════
+function openDetail(id) {
+  const e = DB.expenses.find(x=>x.id===id);
+  if(!e) return;
+  document.getElementById('modal-title').textContent = `${e.merchant} — #${e.invoice}`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">👤 Technicien</div><div class="detail-value">${e.tech}</div></div>
+      <div class="detail-item"><div class="detail-label">📅 Date</div><div class="detail-value">${fmtDate(e.date)}</div></div>
+      <div class="detail-item"><div class="detail-label">💰 Montant</div><div class="detail-value big">${fmt(e.amount)}</div></div>
+      <div class="detail-item"><div class="detail-label">📄 Pages</div><div class="detail-value">${e.pages} page${e.pages>1?'s':''}</div></div>
+      <div class="detail-item" style="grid-column:span 2"><div class="detail-label">📁 Fichier PDF</div><div class="detail-value" style="font-family:'DM Mono',monospace;font-size:12px">${e.filename}</div></div>
+    </div>
+    <div class="detail-reason"><strong style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Raison de l'achat</strong><br><br>${e.reason}</div>
+    ${e.status==='approved'?`<p style="color:var(--green);font-size:12px;margin-bottom:16px;font-family:'DM Mono',monospace">✅ Approuvée le ${fmtDate(e.approvedAt?.split('T')[0]||'')} par ${e.approvedBy||'Comptabilité'}</p>`:''}
+    <div class="thumbs-row">
+      ${e.pdfBase64?`<img class="pdf-thumb" src="${e.pdfBase64.replace('application/pdf','image/jpeg')}" onerror="this.style.display='none'">`:'' }
+    </div>
+  `;
+  const acts = document.getElementById('modal-actions');
+  acts.innerHTML='';
+  const dl = document.createElement('button');
+  dl.className='btn btn-secondary'; dl.innerHTML='⬇️ Télécharger PDF';
+  dl.onclick=()=>{ const a=document.createElement('a');a.href=e.pdfBase64;a.download=e.filename;a.click(); };
+  acts.appendChild(dl);
+  if(e.status==='pending'){
+    const ap=document.createElement('button');
+    ap.className='btn btn-green'; ap.innerHTML='✅ Approuver le remboursement';
+    ap.onclick=()=>approve(id);
+    acts.appendChild(ap);
+  } else {
+    const un=document.createElement('button');
+    un.className='btn btn-secondary'; un.innerHTML='↩️ Annuler approbation';
+    un.onclick=()=>unapprove(id);
+    acts.appendChild(un);
+  }
+  const del=document.createElement('button');
+  del.className='btn btn-danger'; del.innerHTML='🗑️ Supprimer';
+  del.onclick=()=>deleteExp(id);
+  acts.appendChild(del);
+  document.getElementById('modal').classList.add('open');
+}
+
+function maybeCloseModal(e) { if(e.target===document.getElementById('modal')) closeModal(); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function approve(id) {
+  const e=DB.expenses.find(x=>x.id===id);
+  if(!e) return;
+  const data={status:'approved',approvedAt:new Date().toISOString(),approvedBy:'Comptabilité'};
+  if(window.FB_OK&&e.fbKey){window.FB_APPROVE(e.fbKey,data).then(()=>toast('✅ Dépense approuvée!','ok'));}
+  else{Object.assign(e,data);save();renderAll();toast('✅ Dépense approuvée!','ok');}
+  closeModal();
+}
+function unapprove(id) {
+  const e=DB.expenses.find(x=>x.id===id);
+  if(!e) return;
+  const data={status:'pending',approvedAt:null,approvedBy:null};
+  if(window.FB_OK&&e.fbKey){window.FB_APPROVE(e.fbKey,data).then(()=>toast('↩️ Annulée','ok'));}
+  else{Object.assign(e,data);save();renderAll();toast('↩️ Annulée','ok');}
+  closeModal();
+}
+function deleteExp(id) {
+  if(!confirm('Supprimer cette facture définitivement?')) return;
+  const e=DB.expenses.find(x=>x.id===id);
+  if(window.FB_OK&&e?.fbKey){
+    import('https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js').then(({remove,ref})=>{
+      remove(ref(window.FBDB,'expenses/'+e.fbKey));
+    });
+  }else{DB.expenses=DB.expenses.filter(x=>x.id!==id);save();renderAll();}
+  closeModal();toast('🗑️ Supprimée','ok');
+}
+
+// ═══════════════════════
+// RAPPORT HEBDO
+// ═══════════════════════
+function setCurrentWeek() {
+  const now=new Date();
+  const mon=new Date(now);
+  mon.setDate(now.getDate()-(now.getDay()===0?6:now.getDay()-1));
+  const w=getWeek(mon);
+  document.getElementById('week-picker').value=`${mon.getFullYear()}-W${String(w).padStart(2,'0')}`;
+}
+
+function renderReport() {
+  const val=document.getElementById('week-picker')?.value;
+  if(!val) return;
+  const [yr,wStr]=val.split('-W');
+  const wn=parseInt(wStr);
+  const inWeek=DB.expenses.filter(e=>{
+    const d=new Date(e.date); return d.getFullYear()===parseInt(yr)&&getWeek(d)===wn;
+  });
+
+  const c=document.getElementById('report-content');
+  if(inWeek.length===0){c.innerHTML='<div class="empty" style="background:var(--surface);border:1px solid var(--border);border-radius:12px"><div class="icon">📭</div><p>Aucune dépense pour cette semaine.</p></div>';return;}
+
+  const byTech={};
+  inWeek.forEach(e=>{
+    if(!byTech[e.tech]) byTech[e.tech]={expenses:[],total:0,approved:0,pending:0};
+    byTech[e.tech].expenses.push(e);
+    byTech[e.tech].total+=e.amount;
+    if(e.status==='approved') byTech[e.tech].approved+=e.amount;
+    else byTech[e.tech].pending+=e.amount;
+  });
+
+  const weekTotal=inWeek.reduce((s,e)=>s+e.amount,0);
+
+  c.innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px">
+      <div class="stat-card"><div class="stat-value">${fmt(weekTotal)}</div><div class="stat-label">Total semaine</div></div>
+      <div class="stat-card orange"><div class="stat-value">${fmt(inWeek.filter(e=>e.status==='pending').reduce((s,e)=>s+e.amount,0))}</div><div class="stat-label">En attente</div></div>
+      <div class="stat-card green"><div class="stat-value">${inWeek.length}</div><div class="stat-label">Factures</div></div>
+    </div>
+    <div class="week-grid">
+      ${Object.entries(byTech).map(([tech,data])=>`
+        <div class="report-card">
+          <div class="report-card-header">
+            <h3>👤 ${tech}</h3>
+            <span style="font-family:'DM Mono',monospace;color:var(--accent);font-size:15px">${fmt(data.total)}</span>
+          </div>
+          <div class="report-body">
+            ${data.expenses.map(e=>`
+              <div class="report-row">
+                <div>
+                  <div style="font-weight:600">${e.merchant}</div>
+                  <div style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">#${e.invoice}</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-family:'DM Mono',monospace;color:var(--accent)">${fmt(e.amount)}</div>
+                  <span class="status-pill ${e.status==='approved'?'status-approved':'status-pending'}" style="font-size:9px">${e.status==='approved'?'✅':'⏳'}</span>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div class="report-total">
+            <span style="color:var(--muted);font-size:12px">Total ${tech.split(' ')[0]}</span>
+            <span style="font-family:'DM Mono',monospace">${fmt(data.total)}</span>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ═══════════════════════
+// EXCEL EXPORT
+// ═══════════════════════
+function exportExcel() {
+  if(DB.expenses.length===0) return toast('Aucune dépense à exporter','err');
+  const wb=XLSX.utils.book_new();
+
+  // Sheet 1 — Tout
+  const all=[['ID','Technicien','Commerçant','# Facture','Date','Montant ($)','Raison','Statut','Date approbation','Approuvé par','Fichier PDF','Semaine','Année']];
+  DB.expenses.forEach(e=>{
+    const d=new Date(e.date);
+    all.push([e.id,e.tech,e.merchant,e.invoice,e.date,e.amount,e.reason,
+      e.status==='approved'?'Approuvée':'En attente',
+      e.approvedAt?e.approvedAt.split('T')[0]:'',
+      e.approvedBy||'',e.filename,getWeek(d),d.getFullYear()]);
+  });
+  const ws1=XLSX.utils.aoa_to_sheet(all);
+  ws1['!cols']=[{wch:5},{wch:18},{wch:20},{wch:15},{wch:12},{wch:12},{wch:38},{wch:12},{wch:16},{wch:14},{wch:42},{wch:8},{wch:6}];
+  XLSX.utils.book_append_sheet(wb,ws1,'Toutes les dépenses');
+
+  // Sheet par technicien
+  const techs=[...new Set(DB.expenses.map(e=>e.tech))];
+  techs.forEach(tech=>{
+    const exps=DB.expenses.filter(e=>e.tech===tech);
+    const data=[['Date','Commerçant','# Facture','Montant ($)','Raison','Statut','Semaine']];
+    exps.forEach(e=>data.push([e.date,e.merchant,e.invoice,e.amount,e.reason,
+      e.status==='approved'?'Approuvée':'En attente',`S${getWeek(new Date(e.date))}`]));
+    data.push(['','','TOTAL',`=SUM(D2:D${exps.length+1})`,'','','']);
+    const ws=XLSX.utils.aoa_to_sheet(data);
+    ws['!cols']=[{wch:12},{wch:20},{wch:15},{wch:12},{wch:38},{wch:12},{wch:8}];
+    XLSX.utils.book_append_sheet(wb,ws,tech.split(' ')[0].substring(0,10));
+  });
+
+  // Sheet résumé semaine
+  const wMap={};
+  DB.expenses.forEach(e=>{
+    const d=new Date(e.date);
+    const k=`${d.getFullYear()}-S${String(getWeek(d)).padStart(2,'0')}`;
+    if(!wMap[k]) wMap[k]={};
+    if(!wMap[k][e.tech]) wMap[k][e.tech]=0;
+    wMap[k][e.tech]+=e.amount;
+  });
+  const allTechs=[...new Set(DB.expenses.map(e=>e.tech))];
+  const wData=[['Semaine',...allTechs,'Total']];
+  Object.entries(wMap).sort().forEach(([wk,tt])=>{
+    const row=[wk];
+    let tot=0;
+    allTechs.forEach(t=>{const v=tt[t]||0;row.push(v);tot+=v;});
+    row.push(tot);
+    wData.push(row);
+  });
+  const ws3=XLSX.utils.aoa_to_sheet(wData);
+  ws3['!cols']=[{wch:12},...allTechs.map(()=>({wch:14})),{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Résumé semaines');
+
+  const fn=`TechDépenses_${new Date().toISOString().split('T')[0]}.xlsx`;
+  XLSX.writeFile(wb,fn);
+  toast('📥 Fichier Excel téléchargé!','ok');
+}
+
+// ═══════════════════════
+// CONFIG
+// ═══════════════════════
+function renderTechList() {
+  document.getElementById('tech-list').innerHTML=DB.technicians.map((t,i)=>`
+    <div class="config-row">
+      <span>👤 ${t}</span>
+      <button class="btn btn-danger btn-sm" onclick="removeTech(${i})">Retirer</button>
+    </div>`).join('');
+}
+function addTech(){
+  const v=document.getElementById('new-tech').value.trim();
+  if(!v) return;
+  if(DB.technicians.includes(v)) return toast('Déjà dans la liste','err');
+  DB.technicians.push(v); save();
+  document.getElementById('new-tech').value='';
+  renderTechList(); toast(`👤 ${v} ajouté`,'ok');
+}
+function removeTech(i){ DB.technicians.splice(i,1); save(); renderTechList(); }
+
+function renderEmailList(){
+  document.getElementById('emails-list').innerHTML=DB.emails.map((e,i)=>`
+    <div class="tag">${e}<button onclick="removeEmail(${i})">×</button></div>`).join('');
+}
+function addEmail(){
+  const v=document.getElementById('new-email').value.trim();
+  if(!v||!v.includes('@')) return toast('Courriel invalide','err');
+  if(DB.emails.includes(v)) return toast('Déjà dans la liste','err');
+  DB.emails.push(v); save();
+  document.getElementById('new-email').value='';
+  renderEmailList(); toast(`📧 ${v} ajouté`,'ok');
+}
+function removeEmail(i){ DB.emails.splice(i,1); save(); renderEmailList(); }
+function clearAll(){
+  if(!confirm('Effacer TOUTES les données?')) return;
+  DB.expenses=[]; DB.nextId=1; save(); refresh(); toast('🗑️ Données effacées','ok');
+}
+
+function notifMailto(){
+  if(!DB.emails||DB.emails.length===0) return toast('Ajoutez d\'abord des courriels dans Config','err');
+  const s=encodeURIComponent('[TechDépenses] Test de notification');
+  const b=encodeURIComponent('Ceci est un test du système de notifications TechDépenses.\nVous recevrez un courriel similaire à chaque nouvelle facture soumise par un technicien.');
+  window.location.href=`mailto:${DB.emails.join(',')}?subject=${s}&body=${b}`;
+}
+
+// ═══════════════════════
+// UTILS
+// ═══════════════════════
+function getWeek(d){
+  const dt=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=dt.getUTCDay()||7;
+  dt.setUTCDate(dt.getUTCDate()+4-day);
+  const y=new Date(Date.UTC(dt.getUTCFullYear(),0,1));
+  return Math.ceil((((dt-y)/86400000)+1)/7);
+}
+function fmt(n){ return new Intl.NumberFormat('fr-CA',{style:'currency',currency:'CAD'}).format(n||0); }
+function fmtDate(d){
+  if(!d) return '';
+  const [y,m,day]=d.split('-');
+  const mo=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+  return `${parseInt(day)} ${mo[parseInt(m)-1]} ${y}`;
+}
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=type==='ok'?'✅':'⚠️';
+  document.getElementById('toast-msg').textContent=msg;
+  t.className=`toast show ${type}`;
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
