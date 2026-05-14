@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1B5FA8">
 <title>Dépenses — ECL Mécanique</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
 <style>
 :root{
   --bg:#FFF8F0;
@@ -30,7 +30,7 @@
   --shadow:0 4px 20px rgba(255,107,53,0.12);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;}
 
 /* ── HEADER ── */
 .header{
@@ -46,10 +46,10 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .header-inner{position:relative;z-index:1;}
 .header .logo{font-size:36px;margin-bottom:6px;}
 .header h1{font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
-.header p{font-size:11px;color:rgba(255,255,255,0.85);letter-spacing:2px;text-transform:uppercase;margin-top:4px;font-family:'DM Mono',monospace;}
+.header p{font-size:11px;color:rgba(255,255,255,0.85);letter-spacing:2px;text-transform:uppercase;margin-top:4px;font-family:'Courier New',Courier,monospace;}
 
 /* FB STATUS */
-.fb-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);}
+.fb-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:10px;font-family:'Courier New',Courier,monospace;color:var(--muted);}
 .fb-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0;}
 .fb-dot.ok{background:var(--green);}
 .fb-dot.err{background:var(--red);}
@@ -60,14 +60,14 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .tabs{display:flex;background:var(--surface);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:50;}
 .tab-btn{
   flex:1;padding:14px 8px;border:none;background:transparent;
-  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:700;
   color:var(--muted);cursor:pointer;transition:all 0.2s;
   letter-spacing:0.3px;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
 }
 .tab-btn .tab-icon{font-size:18px;}
 .tab-btn.active{color:#1B5FA8;}
 .tab-btn.active::after{content:'';position:absolute;bottom:-2px;left:15%;right:15%;height:3px;background:#1B5FA8;border-radius:2px 2px 0 0;}
-.tab-badge{background:var(--red);color:#fff;border-radius:10px;font-size:9px;padding:1px 5px;font-family:'DM Mono',monospace;min-width:16px;text-align:center;}
+.tab-badge{background:var(--red);color:#fff;border-radius:10px;font-size:9px;padding:1px 5px;font-family:'Courier New',Courier,monospace;min-width:16px;text-align:center;}
 
 /* ── CONTAINER ── */
 .container{padding:20px;max-width:500px;margin:0 auto;}
@@ -110,9 +110,9 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .pages-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
 .pg-thumb{position:relative;width:68px;height:88px;border-radius:10px;overflow:hidden;border:2px solid var(--border);background:#f0f0f0;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
 .pg-thumb img{width:100%;height:100%;object-fit:cover;}
-.pg-thumb .pgl{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);text-align:center;font-size:9px;color:#fff;padding:2px;font-family:'DM Mono',monospace;}
+.pg-thumb .pgl{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);text-align:center;font-size:9px;color:#fff;padding:2px;font-family:'Courier New',Courier,monospace;}
 .pg-thumb .pgd{position:absolute;top:3px;right:3px;background:var(--red);border:none;border-radius:50%;width:18px;height:18px;color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,0.2);}
-.add-pg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:68px;height:88px;border-radius:10px;border:2px dashed var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Syne',sans-serif;position:relative;overflow:hidden;text-align:center;transition:all 0.15s;}
+.add-pg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:68px;height:88px;border-radius:10px;border:2px dashed var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:Arial,Helvetica,sans-serif;position:relative;overflow:hidden;text-align:center;transition:all 0.15s;}
 .add-pg input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:200px;}
 .add-pg:hover{border-color:var(--accent);color:var(--accent);}
 
@@ -122,24 +122,24 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .field input,.field select,.field textarea{
   width:100%;background:var(--bg);border:2px solid var(--border);
   border-radius:12px;padding:13px 14px;color:var(--text);
-  font-family:'Syne',sans-serif;font-size:15px;outline:none;
+  font-family:Arial,Helvetica,sans-serif;font-size:15px;outline:none;
   transition:all 0.2s;-webkit-appearance:none;appearance:none;
 }
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(255,107,53,0.1);}
 .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A7A6E' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;background-color:var(--bg);}
 .field textarea{resize:vertical;min-height:80px;line-height:1.6;}
-.field .hint{font-size:11px;color:var(--muted);margin-top:5px;font-family:'DM Mono',monospace;}
-.aw{position:relative;}.aw input{padding-left:32px;font-family:'DM Mono',monospace;font-size:17px;font-weight:500;}
-.ap{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--accent);font-family:'DM Mono',monospace;font-size:15px;font-weight:700;}
-.gl-b{display:inline-flex;align-items:center;gap:5px;background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.2);border-radius:8px;padding:4px 10px;font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-top:6px;font-weight:500;}
+.field .hint{font-size:11px;color:var(--muted);margin-top:5px;font-family:'Courier New',Courier,monospace;}
+.aw{position:relative;}.aw input{padding-left:32px;font-family:'Courier New',Courier,monospace;font-size:17px;font-weight:500;}
+.ap{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--accent);font-family:'Courier New',Courier,monospace;font-size:15px;font-weight:700;}
+.gl-b{display:inline-flex;align-items:center;gap:5px;background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.2);border-radius:8px;padding:4px 10px;font-family:'Courier New',Courier,monospace;font-size:11px;color:var(--accent);margin-top:6px;font-weight:500;}
 
 /* ── MONTANT TOTAL → CALCUL AUTO ── */
 .total-input-section{background:linear-gradient(135deg,rgba(255,107,53,0.06),rgba(255,179,71,0.06));border:2px solid rgba(255,107,53,0.2);border-radius:14px;padding:16px;margin-bottom:14px;}
 .total-input-section .ti-title{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
 .calc-result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
 .calc-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;}
-.calc-item .ci-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;font-family:'DM Mono',monospace;}
-.calc-item .ci-val{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text);}
+.calc-item .ci-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;font-family:'Courier New',Courier,monospace;}
+.calc-item .ci-val{font-family:'Courier New',Courier,monospace;font-size:14px;font-weight:500;color:var(--text);}
 .calc-item.ci-main{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;}
 .calc-item.ci-main .ci-label{color:rgba(255,255,255,0.8);}
 .calc-item.ci-main .ci-val{color:#fff;font-size:16px;font-weight:700;}
@@ -151,7 +151,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .tip-title{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
 
 /* ── BUTTONS ── */
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 20px;border-radius:14px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;border:none;cursor:pointer;transition:all 0.15s;width:100%;letter-spacing:0.2px;}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 20px;border-radius:14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:800;border:none;cursor:pointer;transition:all 0.15s;width:100%;letter-spacing:0.2px;}
 .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 16px rgba(255,107,53,0.35);}
 .btn-primary:active{transform:scale(0.98);box-shadow:none;}
 .btn-secondary{background:var(--surface);color:var(--text);border:2px solid var(--border);}
@@ -162,7 +162,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .rr{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
 .rr:last-child{border-bottom:none;}
 .rr .rl{color:var(--muted);font-size:12px;}
-.rr .rv{font-weight:700;font-family:'DM Mono',monospace;font-size:12px;text-align:right;max-width:60%;}
+.rr .rv{font-weight:700;font-family:'Courier New',Courier,monospace;font-size:12px;text-align:right;max-width:60%;}
 .rr .rv.m{color:var(--accent);font-size:16px;}
 .rb{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;}
 
@@ -192,8 +192,8 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .expense-card.rejected::before{background:var(--red);}
 .ec-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
 .ec-merchant{font-size:16px;font-weight:800;color:var(--text);}
-.ec-amount{font-family:'DM Mono',monospace;font-size:17px;color:var(--accent);font-weight:500;}
-.ec-meta{font-size:11px;color:var(--muted);line-height:1.8;font-family:'DM Mono',monospace;}
+.ec-amount{font-family:'Courier New',Courier,monospace;font-size:17px;color:var(--accent);font-weight:500;}
+.ec-meta{font-size:11px;color:var(--muted);line-height:1.8;font-family:'Courier New',Courier,monospace;}
 .ec-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
 .tag{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;letter-spacing:0.3px;}
 .tag-approved{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
@@ -227,7 +227,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 .ld.show{display:flex;}
 .sp{width:48px;height:48px;border:4px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ld p{font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;font-weight:500;}
+.ld p{font-size:13px;color:var(--muted);font-family:'Courier New',Courier,monospace;font-weight:500;}
 </style>
 </head>
 <body>
@@ -236,11 +236,11 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
 <div id="reg-overlay" style="display:none;position:fixed;inset:0;background:rgba(255,248,240,0.97);z-index:900;align-items:center;justify-content:center;padding:24px;">
   <div style="background:#fff;border:2px solid #FFD4B8;border-radius:16px;padding:28px 22px;max-width:400px;width:100%;box-shadow:0 8px 32px rgba(232,82,26,0.15);">
     <div style="font-size:52px;text-align:center;margin-bottom:12px;">👷</div>
-    <h2 style="font-size:20px;font-weight:800;color:#1A1A2E;margin-bottom:8px;text-align:center;font-family:'Syne',sans-serif;">Bienvenue chez ECL!</h2>
-    <p style="font-size:13px;color:#8A7A6E;margin-bottom:20px;text-align:center;line-height:1.6;font-family:'Syne',sans-serif;">Entrez votre nom complet. Il sera mémorisé sur cet appareil — vous n'aurez pas à le saisir à chaque fois.</p>
-    <label style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8A7A6E;display:block;margin-bottom:7px;font-family:'Syne',sans-serif;">Votre nom complet</label>
-    <input type="text" id="reg-name" placeholder="Ex : Jean-François Tremblay" autocomplete="name" autocapitalize="words" style="width:100%;background:#FFF8F0;border:2px solid #FFD4B8;border-radius:12px;padding:14px;color:#1A1A2E;font-family:'Syne',sans-serif;font-size:16px;outline:none;">
-    <button onclick="saveMyName()" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:16px;padding:16px;background:linear-gradient(135deg,#E8521A,#FF7A40);color:#fff;border:none;border-radius:14px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:pointer;">✅ Enregistrer mon nom</button>
+    <h2 style="font-size:20px;font-weight:800;color:#1A1A2E;margin-bottom:8px;text-align:center;font-family:Arial,Helvetica,sans-serif;">Bienvenue chez ECL!</h2>
+    <p style="font-size:13px;color:#8A7A6E;margin-bottom:20px;text-align:center;line-height:1.6;font-family:Arial,Helvetica,sans-serif;">Entrez votre nom complet. Il sera mémorisé sur cet appareil — vous n'aurez pas à le saisir à chaque fois.</p>
+    <label style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8A7A6E;display:block;margin-bottom:7px;font-family:Arial,Helvetica,sans-serif;">Votre nom complet</label>
+    <input type="text" id="reg-name" placeholder="Ex : Jean-François Tremblay" autocomplete="name" autocapitalize="words" style="width:100%;background:#FFF8F0;border:2px solid #FFD4B8;border-radius:12px;padding:14px;color:#1A1A2E;font-family:Arial,Helvetica,sans-serif;font-size:16px;outline:none;">
+    <button onclick="saveMyName()" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:16px;padding:16px;background:linear-gradient(135deg,#E8521A,#FF7A40);color:#fff;border:none;border-radius:14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:800;cursor:pointer;">✅ Enregistrer mon nom</button>
   </div>
 </div>
 
@@ -263,11 +263,11 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
     <div style="display:flex;align-items:center;gap:10px;">
       <div id="tb-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#06A77D,#08C48F);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0;">?</div>
       <div>
-        <strong id="tb-name" style="font-size:14px;font-weight:800;display:block;font-family:'Syne',sans-serif;">—</strong>
-        <span style="font-size:10px;color:#06A77D;font-family:'DM Mono',monospace;">✅ Nom enregistré sur cet appareil</span>
+        <strong id="tb-name" style="font-size:14px;font-weight:800;display:block;font-family:Arial,Helvetica,sans-serif;">—</strong>
+        <span style="font-size:10px;color:#06A77D;font-family:'Courier New',Courier,monospace;">✅ Nom enregistré sur cet appareil</span>
       </div>
     </div>
-    <button onclick="changeName()" style="background:transparent;border:1.5px solid #FFD4B8;border-radius:8px;padding:5px 10px;font-family:'Syne',sans-serif;font-size:11px;color:#8A7A6E;cursor:pointer;">✏️ Modifier</button>
+    <button onclick="changeName()" style="background:transparent;border:1.5px solid #FFD4B8;border-radius:8px;padding:5px 10px;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#8A7A6E;cursor:pointer;">✏️ Modifier</button>
   </div>
 </div>
 
@@ -305,27 +305,32 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
       <div class="card-title">📸 Photo de la facture</div>
       <!-- Instructions photos -->
       <div style="background:#FFF3CD;border:1.5px solid #FFC107;border-radius:12px;padding:13px 15px;margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#7B5800;margin-bottom:8px;font-family:'Syne',sans-serif;">⚠️ 2 documents obligatoires pour l'approbation</div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#7B5800;margin-bottom:8px;font-family:Arial,Helvetica,sans-serif;">⚠️ 2 documents obligatoires pour l'approbation</div>
         <ul style="padding-left:16px;margin:0;">
-          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:'Syne',sans-serif;"><strong>Photo 1 — Facture complète :</strong> la facture du commerçant en entier, lisible du haut en bas</li>
-          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:'Syne',sans-serif;"><strong>Photo 2 — Relevé de paiement :</strong> le coupon de débit/crédit (reçu de la machine avec les 4 derniers chiffres)</li>
+          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:Arial,Helvetica,sans-serif;"><strong>Photo 1 — Facture complète :</strong> la facture du commerçant en entier, lisible du haut en bas</li>
+          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:Arial,Helvetica,sans-serif;"><strong>Photo 2 — Relevé de paiement :</strong> le coupon de débit/crédit (reçu de la machine avec les 4 derniers chiffres)</li>
         </ul>
-        <div style="font-size:11px;margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(230,57,70,0.08);border:1px solid rgba(230,57,70,0.2);color:#E63946;font-weight:600;font-family:'Syne',sans-serif;">🚫 Sans ces 2 documents, la facture sera automatiquement refusée.</div>
+        <div style="font-size:11px;margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(230,57,70,0.08);border:1px solid rgba(230,57,70,0.2);color:#E63946;font-weight:600;font-family:Arial,Helvetica,sans-serif;">🚫 Sans ces 2 documents, la facture sera automatiquement refusée.</div>
       </div>
       <div class="photo-zone" id="pz">
-        <input type="file" id="pi" accept="image/*" capture="environment" multiple>
+        <input type="file" id="pi" accept="image/*" multiple>
         <div class="pz-icon">📷</div>
-        <div class="pz-title">Photographier la facture</div>
-        <div class="pz-sub">Appuyez pour ouvrir la caméra<br>Plusieurs pages? Ajoutez-en autant que nécessaire</div>
+        <div class="pz-title">Ajouter une photo de la facture</div>
+        <div class="pz-sub">
+          Appuyez pour choisir :<br>
+          <strong>📸 Prendre une photo</strong> directement<br>
+          <strong>🖼️ Choisir dans la galerie</strong> (recommandé)<br>
+          <small style="color:#8A7A6E">💡 Pour une meilleure qualité, scannez d'abord avec <strong>Genius Scan</strong> ou l'app <strong>Notes</strong>, puis sélectionnez la photo ici</small>
+        </div>
       </div>
       <div class="pages-row" id="prow" style="display:none">
         <button class="add-pg" id="apg">
-          <input type="file" id="api" accept="image/*" capture="environment" multiple>
+          <input type="file" id="api" accept="image/*" multiple>
           <span style="font-size:22px">➕</span>
           <span style="font-size:9px;line-height:1.3">Autre<br>page</span>
         </button>
       </div>
-      <div id="pci" style="display:none;font-size:11px;color:var(--muted);text-align:center;margin-top:8px;font-family:'DM Mono',monospace;font-weight:500"></div>
+      <div id="pci" style="display:none;font-size:11px;color:var(--muted);text-align:center;margin-top:8px;font-family:'Courier New',Courier,monospace;font-weight:500"></div>
     </div>
     <button class="btn btn-primary" onclick="g2()">Continuer → Informations</button>
     <div style="height:28px"></div>
@@ -350,13 +355,13 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
       <div class="field">
         <label># Numéro de facture</label>
         <div style="display:flex;gap:8px;align-items:flex-start;">
-          <input type="text" id="fi" placeholder="Numéro visible sur la facture" oninput="onInvInput()" style="flex:1;background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:'Syne',sans-serif;font-size:15px;outline:none;transition:all 0.2s;">
-          <select id="fi-vis" onchange="onInvVisChange(this.value)" style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 10px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;cursor:pointer;flex-shrink:0;">
+          <input type="text" id="fi" placeholder="Numéro visible sur la facture" oninput="onInvInput()" style="flex:1;background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:15px;outline:none;transition:all 0.2s;">
+          <select id="fi-vis" onchange="onInvVisChange(this.value)" style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 10px;color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:13px;outline:none;-webkit-appearance:none;cursor:pointer;flex-shrink:0;">
             <option value="visible">✅ Visible</option>
             <option value="non-visible">❌ Non visible</option>
           </select>
         </div>
-        <div id="inv-note" style="display:none;font-size:11px;color:#1B5FA8;background:#E3F2FD;border:1px solid #90CAF9;border-radius:8px;padding:8px 10px;margin-top:6px;font-family:'DM Mono',monospace;">
+        <div id="inv-note" style="display:none;font-size:11px;color:#1B5FA8;background:#E3F2FD;border:1px solid #90CAF9;border-radius:8px;padding:8px 10px;margin-top:6px;font-family:'Courier New',Courier,monospace;">
           📅 Aucun # visible — date du jour insérée automatiquement (<strong>AAAAMMJJ</strong>)
         </div>
         <div class="hint" id="fi-hint">Cherchez : INV-, #, No., Facture…</div>
@@ -420,11 +425,11 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
     <div id="card-restaurant" style="display:none">
       <!-- Instructions restaurant -->
       <div style="background:#E3F2FD;border:1.5px solid #1B5FA8;border-radius:12px;padding:13px 15px;margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#1B5FA8;margin-bottom:8px;font-family:'Syne',sans-serif;">🍽️ Instructions — Facture de restaurant</div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#1B5FA8;margin-bottom:8px;font-family:Arial,Helvetica,sans-serif;">🍽️ Instructions — Facture de restaurant</div>
         <ul style="padding-left:16px;margin:0;">
-          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:'Syne',sans-serif;"><strong>Montant repas à inscrire :</strong> le <strong>sous-total de nourriture seulement</strong>, avant taxes et avant pourboire</li>
-          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:'Syne',sans-serif;"><strong>Montant total :</strong> le total final payé — taxes remboursées à <strong>50 %</strong> selon la règle fiscale</li>
-          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:'Syne',sans-serif;"><strong>Pourboire :</strong> inscrivez-le séparément — remboursé en entier</li>
+          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:Arial,Helvetica,sans-serif;"><strong>Montant repas à inscrire :</strong> le <strong>sous-total de nourriture seulement</strong>, avant taxes et avant pourboire</li>
+          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:Arial,Helvetica,sans-serif;"><strong>Montant total :</strong> le total final payé — taxes remboursées à <strong>50 %</strong> selon la règle fiscale</li>
+          <li style="font-size:12px;line-height:1.7;color:#1A1A2E;font-family:Arial,Helvetica,sans-serif;"><strong>Pourboire :</strong> inscrivez-le séparément — remboursé en entier</li>
         </ul>
       </div>
       <div class="rs-section">
@@ -461,8 +466,8 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Sy
         </div>
       </div>
       <div style="background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-        <span style="font-size:12px;color:rgba(255,255,255,0.85);font-family:'DM Mono',monospace">Total à rembourser</span>
-        <span style="font-family:'DM Mono',monospace;font-size:18px;color:#fff;font-weight:700" id="rtotal-display">0,00 $</span>
+        <span style="font-size:12px;color:rgba(255,255,255,0.85);font-family:'Courier New',monospace">Total à rembourser</span>
+        <span style="font-family:'Courier New',Courier,monospace;font-size:18px;color:#fff;font-weight:700" id="rtotal-display">0,00 $</span>
       </div>
     </div>
 
@@ -845,7 +850,11 @@ function renderArchive(){
   const list=document.getElementById('archive-list');
 
   let expenses=window.ALL_EXPENSES||[];
-  if(tech)expenses=expenses.filter(e=>e.tech===tech);
+  if(tech){
+    const filtered=expenses.filter(e=>e.tech&&e.tech.trim()===tech.trim());
+    // Si aucun résultat, montrer toutes les factures
+    expenses=filtered.length>0?filtered:expenses;
+  }
 
   if(!expenses.length){
     list.innerHTML=`<div class="archive-empty"><div class="ae-icon">📂</div><p>${tech?'Aucune facture soumise pour l\'instant.<br>Vos factures apparaîtront ici après soumission.':'Sélectionnez votre nom lors de la soumission pour voir vos factures ici.'}</p></div>`;
@@ -868,8 +877,8 @@ function renderArchive(){
         ${statusTag}
         <span class="tag tag-cat">${e.category||'—'}</span>
       </div>
-      ${e.status==='approved'&&e.approvedAt?`<div style="font-size:11px;color:var(--green);margin-top:8px;font-family:'DM Mono',monospace">✅ Approuvée le ${fmtD(e.approvedAt.split('T')[0])}</div>`:''}
-      ${e.status==='rejected'?`<div style="font-size:11px;color:var(--red);margin-top:8px;font-family:'DM Mono',monospace">❌ Refusée — contactez la comptabilité</div>`:''}
+      ${e.status==='approved'&&e.approvedAt?`<div style="font-size:11px;color:var(--green);margin-top:8px;font-family:'Courier New',monospace">✅ Approuvée le ${fmtD(e.approvedAt.split('T')[0])}</div>`:''}
+      ${e.status==='rejected'?`<div style="font-size:11px;color:var(--red);margin-top:8px;font-family:'Courier New',monospace">❌ Refusée — contactez la comptabilité</div>`:''}
     </div>`;
   }).join('');
 }
@@ -960,6 +969,19 @@ function initNameUI(){
   }else{
     document.getElementById('reg-overlay').style.display='none';
     showTechBar(name);
+    // Synchroniser le SELECT au démarrage
+    setTimeout(()=>{
+      const sel=document.getElementById('ft');
+      if(!sel)return;
+      let found=false;
+      for(let o of sel.options){
+        if(o.value.toLowerCase()===name.toLowerCase()){o.selected=true;found=true;break;}
+      }
+      if(!found&&name){
+        const o=document.createElement('option');o.value=name;o.textContent=name;o.selected=true;
+        sel.appendChild(o);
+      }
+    },500);
   }
 }
 
@@ -974,13 +996,20 @@ window.saveMyName=function(){
   const val=document.getElementById('reg-name').value.trim();
   if(val.length<2){toast('⚠️ Entrez votre prénom et nom complet',true);return;}
   localStorage.setItem(NAME_KEY,val);
-  // Aussi sauvegarder dans td_tech pour compatibilité archive
   localStorage.setItem('td_tech',val);
   document.getElementById('reg-overlay').style.display='none';
   showTechBar(val);
-  // Mettre à jour le SELECT si le nom existe dedans
+  // Synchroniser le SELECT: chercher le nom ou l'ajouter
   const sel=document.getElementById('ft');
-  for(let o of sel.options){if(o.value===val){o.selected=true;break;}}
+  let found=false;
+  for(let o of sel.options){
+    if(o.value.toLowerCase()===val.toLowerCase()){o.selected=true;found=true;break;}
+  }
+  if(!found){
+    // Ajouter le nom comme option et le sélectionner
+    const o=document.createElement('option');o.value=val;o.textContent=val;o.selected=true;
+    sel.appendChild(o);
+  }
   toast('✅ Nom enregistré — Bienvenue '+val.split(' ')[0]+'!','ok');
 };
 
