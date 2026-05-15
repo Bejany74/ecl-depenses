@@ -356,9 +356,9 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:Ari
         <label># Numéro de facture</label>
         <div style="display:flex;gap:8px;align-items:flex-start;">
           <input type="text" id="fi" placeholder="Numéro visible sur la facture" oninput="onInvInput()" style="flex:1;background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:15px;outline:none;transition:all 0.2s;">
-          <select id="fi-vis" onchange="onInvVisChange(this.value)" style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 10px;color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:13px;outline:none;-webkit-appearance:none;cursor:pointer;flex-shrink:0;">
+          <select id="fi-vis" onchange="onInvVisChange(this.value)" style="background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:13px 8px;color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:11px;outline:none;-webkit-appearance:none;cursor:pointer;flex-shrink:0;width:85px;">
             <option value="visible">✅ Visible</option>
-            <option value="non-visible">❌ Non visible</option>
+            <option value="non-visible">❌ Absent</option>
           </select>
         </div>
         <div id="inv-note" style="display:none;font-size:11px;color:#1B5FA8;background:#E3F2FD;border:1px solid #90CAF9;border-radius:8px;padding:8px 10px;margin-top:6px;font-family:'Courier New',Courier,monospace;">
@@ -474,7 +474,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:Ari
     <div class="card" style="margin-top:4px">
       <div class="card-title">📝 Raison de l'achat</div>
       <div class="field" style="margin-bottom:0">
-        <textarea id="frr" placeholder="Pourquoi cet achat était-il nécessaire?&#10;Ex: Remplacement vanne secteur nord, chantier ABC, réparation urgente client XYZ…"></textarea>
+        <textarea id="frr" placeholder="Pourquoi cet achat était-il nécessaire?"></textarea>
       </div>
     </div>
 
@@ -821,7 +821,14 @@ window.doSubmit=async function(){
     document.getElementById('pb').style.display='none';
     window.scrollTo(0,0);
 
-  }catch(err){hideLD();toast('❌ Erreur — réessayez',true);console.error(err);}
+  }catch(err){
+    hideLD();
+    let msg='❌ Erreur';
+    if(!navigator.onLine)msg='❌ Pas de connexion internet';
+    else if(err&&err.message)msg='❌ '+err.message.substring(0,60);
+    toast(msg,true);
+    console.error(err);
+  }
 };
 
 // ═══ RESET ═══
@@ -850,14 +857,14 @@ function renderArchive(){
   const list=document.getElementById('archive-list');
 
   let expenses=window.ALL_EXPENSES||[];
-  if(tech){
-    const filtered=expenses.filter(e=>e.tech&&e.tech.trim()===tech.trim());
-    // Si aucun résultat, montrer toutes les factures
-    expenses=filtered.length>0?filtered:expenses;
+  // Filtre par nom si données disponibles
+  if(tech && expenses.length>0){
+    const filtered=expenses.filter(e=>e.tech&&e.tech.trim().toLowerCase()===tech.trim().toLowerCase());
+    if(filtered.length>0) expenses=filtered;
   }
 
   if(!expenses.length){
-    list.innerHTML=`<div class="archive-empty"><div class="ae-icon">📂</div><p>${tech?'Aucune facture soumise pour l\'instant.<br>Vos factures apparaîtront ici après soumission.':'Sélectionnez votre nom lors de la soumission pour voir vos factures ici.'}</p></div>`;
+    list.innerHTML=`<div class="archive-empty"><div class="ae-icon">📂</div><p>Aucune facture soumise pour l'instant.<br>Vos factures apparaîtront ici après soumission.</p></div>`;
     return;
   }
 
